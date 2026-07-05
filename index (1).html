@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <script>
+    window.pixelId = "6975771a20cd0e44dd78135d";
+    var a = document.createElement("script");
+    a.setAttribute("async",""); a.setAttribute("defer","");
+    a.setAttribute("src","https://cdn.utmify.com.br/scripts/pixel/pixel.js");
+    document.head.appendChild(a);
+  </script>
+  <script src="https://cdn.utmify.com.br/scripts/utms/latest.js" data-utmify-prevent-xcod-sck data-utmify-prevent-subids async defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="../logoCoroa.png" type="image/png">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <title>Adicionar fotos — Minha Coroa</title>
+  <style>
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #0d0010;
+      min-height: 100vh;
+      padding: 24px 16px 40px;
+      position: relative;
+      overflow-x: hidden;
+    }
+    body::before {
+      content:'';
+      position:fixed; inset:0;
+      background: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(185,65,255,0.2) 0%, transparent 70%),
+                  radial-gradient(ellipse 40% 40% at 90% 90%, rgba(255,100,197,0.1) 0%, transparent 60%);
+      pointer-events:none; z-index:0;
+    }
+    body::after {
+      content:''; position:fixed; inset:0;
+      background-image: linear-gradient(rgba(185,65,255,0.04) 1px,transparent 1px), linear-gradient(90deg,rgba(185,65,255,0.04) 1px,transparent 1px);
+      background-size:40px 40px; pointer-events:none; z-index:0;
+    }
+
+    .container { position:relative; z-index:1; max-width:420px; margin:0 auto; }
+
+    /* header */
+    .header { text-align:center; margin-bottom:24px; animation: fadeUp 0.5s ease; }
+    .header img { width:60px; filter:drop-shadow(0 0 12px rgba(185,65,255,0.5)); margin-bottom:10px; }
+    .header h1 { font-size:22px; font-weight:700; color:white; }
+    .header h1 span { background:linear-gradient(90deg,#d580ff,#ff64c5); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .header p { font-size:13px; color:rgba(255,255,255,0.4); margin-top:4px; }
+
+    @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+
+    /* barra de progresso do perfil */
+    .perfil-progress { margin-bottom:20px; animation: fadeUp 0.6s ease; }
+    .perfil-progress-label { display:flex; justify-content:space-between; font-size:12px; color:rgba(255,255,255,0.4); margin-bottom:6px; }
+    .perfil-progress-label span:last-child { color:#d580ff; font-weight:600; }
+    .barra { height:6px; background:rgba(255,255,255,0.08); border-radius:3px; overflow:hidden; }
+    .barra-fill { height:100%; width:30%; background:linear-gradient(90deg,#9320d4,#ff64c5); border-radius:3px; transition:width 0.5s ease; }
+
+    /* fotos */
+    .foto-section { margin-bottom:24px; animation: fadeUp 0.65s ease; }
+    .foto-section h2 { font-size:14px; font-weight:600; color:rgba(255,255,255,0.7); margin-bottom:12px; }
+    .foto-boxes { display:flex; gap:10px; }
+    .foto-box {
+      flex:1; aspect-ratio:1;
+      border:2px dashed rgba(185,65,255,0.3);
+      border-radius:16px;
+      background: rgba(185,65,255,0.05);
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      cursor:pointer; position:relative; overflow:hidden;
+      transition: border-color 0.2s, background 0.2s, transform 0.15s;
+    }
+    .foto-box:hover { border-color:rgba(185,65,255,0.7); background:rgba(185,65,255,0.1); transform:scale(1.03); }
+    .foto-box.filled { border-style:solid; border-color:#b941ff; }
+    .foto-box .add-icon {
+      width:36px; height:36px; border-radius:50%;
+      background:linear-gradient(135deg,#9320d4,#ff64c5);
+      color:white; font-size:22px;
+      display:flex; align-items:center; justify-content:center;
+      box-shadow:0 0 16px rgba(185,65,255,0.4);
+    }
+    .foto-box .box-label { font-size:10px; color:rgba(255,255,255,0.3); margin-top:6px; }
+    .foto-box img.preview {
+      position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border-radius:14px;
+    }
+    .foto-box .remove-btn {
+      position:absolute; top:6px; right:6px;
+      background:rgba(0,0,0,0.6); color:white; border:none;
+      border-radius:50%; width:22px; height:22px; font-size:12px;
+      cursor:pointer; display:none; align-items:center; justify-content:center;
+    }
+    .foto-box.filled .remove-btn { display:flex; }
+
+    /* bio */
+    .bio-section { margin-bottom:20px; animation: fadeUp 0.7s ease; }
+    .bio-section h2 { font-size:14px; font-weight:600; color:rgba(255,255,255,0.7); margin-bottom:8px; }
+    .bio-section textarea {
+      width:100%; padding:12px 14px;
+      background:rgba(255,255,255,0.06); border:1px solid rgba(185,65,255,0.2);
+      border-radius:12px; color:white; font-size:14px; resize:none;
+      font-family:'Poppins',sans-serif; outline:none;
+      transition:border-color 0.2s, box-shadow 0.2s;
+    }
+    .bio-section textarea::placeholder { color:rgba(255,255,255,0.25); }
+    .bio-section textarea:focus { border-color:#b941ff; box-shadow:0 0 0 3px rgba(185,65,255,0.12); }
+    .bio-count { font-size:11px; color:rgba(255,255,255,0.25); text-align:right; margin-top:4px; }
+
+    /* interesses */
+    .interest-section { margin-bottom:24px; animation: fadeUp 0.75s ease; }
+    .interest-section h2 { font-size:14px; font-weight:600; color:rgba(255,255,255,0.7); margin-bottom:10px; }
+    .interests { display:flex; flex-wrap:wrap; gap:8px; }
+    .interest {
+      padding:7px 14px; border-radius:20px; font-size:13px;
+      background:rgba(255,255,255,0.05); border:1px solid rgba(185,65,255,0.2);
+      color:rgba(255,255,255,0.5); cursor:pointer;
+      transition: all 0.2s; user-select:none;
+    }
+    .interest:hover { border-color:rgba(185,65,255,0.5); color:rgba(255,255,255,0.8); }
+    .interest.selected {
+      background:rgba(185,65,255,0.2); border-color:#b941ff;
+      color:white; box-shadow:0 0 10px rgba(185,65,255,0.2);
+    }
+
+    /* botão */
+    .btn-continuar {
+      display:block; width:100%;
+      background:linear-gradient(135deg,#9320d4,#c940f0,#ff64c5);
+      background-size:200%; animation: gradShift 3s ease infinite;
+      color:white; padding:15px 0; border:none; border-radius:14px;
+      font-weight:700; font-size:17px; cursor:pointer;
+      font-family:'Poppins',sans-serif;
+      box-shadow:0 4px 24px rgba(185,65,255,0.3);
+      transition:transform 0.15s, box-shadow 0.15s;
+      animation: fadeUp 0.8s ease, gradShift 3s ease 0.8s infinite;
+    }
+    @keyframes gradShift { 0%,100%{background-position:0%} 50%{background-position:100%} }
+    .btn-continuar:hover { transform:translateY(-2px); box-shadow:0 8px 32px rgba(185,65,255,0.45); }
+
+    .match-preview {
+      margin-top:16px;
+      background:rgba(185,65,255,0.08); border:1px solid rgba(185,65,255,0.15); border-radius:14px;
+      padding:12px 16px; display:flex; align-items:center; gap:12px;
+    }
+    .match-preview .avatares { display:flex; }
+    .match-preview .avatares img { width:32px; height:32px; border-radius:50%; border:2px solid #0d0010; object-fit:cover; margin-left:-8px; }
+    .match-preview .avatares img:first-child { margin-left:0; }
+    .match-preview p { font-size:12px; color:rgba(255,255,255,0.5); line-height:1.5; }
+    .match-preview p strong { color:#d580ff; }
+  </style>
+  <script src="../utm.js"></script>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <img src="../logoCoroa.png" alt="Logo">
+      <h1>Seu perfil <span>irresistível</span></h1>
+      <p>Perfis com foto recebem 11x mais curtidas</p>
+    </div>
+
+    <div class="perfil-progress">
+      <div class="perfil-progress-label">
+        <span>Completude do perfil</span>
+        <span id="pct-label">30%</span>
+      </div>
+      <div class="barra"><div class="barra-fill" id="barra-fill"></div></div>
+    </div>
+
+    <div class="foto-section">
+      <h2>📸 Suas fotos</h2>
+      <div class="foto-boxes">
+        <div class="foto-box" id="box0" onclick="addPhoto(0)">
+          <div class="add-icon">+</div>
+          <span class="box-label">Principal</span>
+          <button class="remove-btn" onclick="event.stopPropagation();removePhoto(0)">✕</button>
+        </div>
+        <div class="foto-box" id="box1" onclick="addPhoto(1)">
+          <div class="add-icon">+</div>
+          <span class="box-label">Foto 2</span>
+          <button class="remove-btn" onclick="event.stopPropagation();removePhoto(1)">✕</button>
+        </div>
+        <div class="foto-box" id="box2" onclick="addPhoto(2)">
+          <div class="add-icon">+</div>
+          <span class="box-label">Foto 3</span>
+          <button class="remove-btn" onclick="event.stopPropagation();removePhoto(2)">✕</button>
+        </div>
+      </div>
+    </div>
+    <input type="file" id="photo-input" style="display:none" accept="image/*" onchange="previewPhoto()">
+
+    <div class="bio-section">
+      <h2>✍️ Sua bio</h2>
+      <textarea id="bio" rows="3" maxlength="150" placeholder="Escreva algo que te deixe irresistível..." oninput="updateProgress()"></textarea>
+      <div class="bio-count"><span id="bio-count">0</span>/150</div>
+    </div>
+
+    <div class="interest-section">
+      <h2>❤️ Seus interesses</h2>
+      <div class="interests">
+        <div class="interest" onclick="toggleInterest(this)">🍷 Vinhos</div>
+        <div class="interest" onclick="toggleInterest(this)">🎵 Música</div>
+        <div class="interest" onclick="toggleInterest(this)">✈️ Viagens</div>
+        <div class="interest" onclick="toggleInterest(this)">💪 Academia</div>
+        <div class="interest" onclick="toggleInterest(this)">🎭 Cultura</div>
+        <div class="interest" onclick="toggleInterest(this)">📚 Livros</div>
+        <div class="interest" onclick="toggleInterest(this)">🍕 Gastronomia</div>
+        <div class="interest" onclick="toggleInterest(this)">🌊 Praia</div>
+        <div class="interest" onclick="toggleInterest(this)">🎬 Filmes</div>
+        <div class="interest" onclick="toggleInterest(this)">🐾 Pets</div>
+      </div>
+    </div>
+
+    <button class="btn-continuar" id="btn-continuar">Ver meus matches agora 🔥</button>
+
+    <div class="match-preview">
+      <div class="avatares">
+        <img src="https://randomuser.me/api/portraits/women/21.jpg" alt="">
+        <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="">
+        <img src="https://randomuser.me/api/portraits/women/62.jpg" alt="">
+        <img src="https://randomuser.me/api/portraits/women/33.jpg" alt="">
+      </div>
+      <p><strong>Luciana, Camila e +38 coroas</strong><br>na sua região esperando por você</p>
+    </div>
+  </div>
+
+  <script>
+    let photos = [null,null,null];
+    let currentTarget = 0;
+
+    function addPhoto(idx) { currentTarget = idx; document.getElementById('photo-input').click(); }
+
+    function previewPhoto() {
+      const input = document.getElementById('photo-input');
+      if (!input.files || !input.files[0]) return;
+      const reader = new FileReader();
+      reader.onload = e => compressAndSave(e.target.result, currentTarget);
+      reader.readAsDataURL(input.files[0]);
+      input.value = '';
+    }
+
+    function compressAndSave(src, idx) {
+      const img = new Image(); img.src = src;
+      img.onload = function() {
+        const c = document.createElement('canvas');
+        const MAX = 400; let w = img.width, h = img.height;
+        if (w > h && w > MAX) { h = h*MAX/w; w = MAX; } else if (h > MAX) { w = w*MAX/h; h = MAX; }
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img,0,0,w,h);
+        const data = c.toDataURL('image/jpeg',0.78);
+        photos[idx] = data;
+        const box = document.getElementById('box'+idx);
+        let preview = box.querySelector('img.preview');
+        if (!preview) {
+          preview = document.createElement('img');
+          preview.className = 'preview';
+          box.appendChild(preview);
+        }
+        preview.src = data;
+        box.classList.add('filled');
+        box.querySelector('.add-icon').style.display = 'none';
+        box.querySelector('.box-label').style.display = 'none';
+        if (idx === 0) localStorage.setItem('profilePhoto', data);
+        updateProgress();
+      };
+    }
+
+    function removePhoto(idx) {
+      photos[idx] = null;
+      const box = document.getElementById('box'+idx);
+      const prev = box.querySelector('img.preview');
+      if (prev) prev.remove();
+      box.classList.remove('filled');
+      box.querySelector('.add-icon').style.display = '';
+      box.querySelector('.box-label').style.display = '';
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const fotoCount = photos.filter(Boolean).length;
+      const temBio = document.getElementById('bio').value.trim().length > 0;
+      const temInteresse = document.querySelectorAll('.interest.selected').length > 0;
+      document.getElementById('bio-count').textContent = document.getElementById('bio').value.length;
+      let pct = 30 + fotoCount * 20 + (temBio ? 10 : 0) + (temInteresse ? 5 : 0);
+      pct = Math.min(pct, 85);
+      document.getElementById('barra-fill').style.width = pct + '%';
+      document.getElementById('pct-label').textContent = pct + '%';
+    }
+
+    function toggleInterest(el) { el.classList.toggle('selected'); updateProgress(); }
+
+    document.getElementById('btn-continuar').addEventListener('click', () => {
+      if (!photos[0]) { alert('Adicione ao menos uma foto para continuar!'); return; }
+      redirectWithUTM('../curtidas/index.html');
+    });
+  </script>
+</body>
+</html>
